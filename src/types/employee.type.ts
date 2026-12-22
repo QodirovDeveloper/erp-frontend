@@ -10,7 +10,10 @@ export type EmployeeRole =
 
 export type EmployeeSalaryType = "FIXED" | "PERCENTAGE" | "PER_HOUR" | "HYBRID";
 
+export type EmployeeStatus = "ACTIVE" | "BLOCKED";
+
 export interface IEmployee {
+  id: number;
   fullName: string;
   username: string;
   email?: string | null;
@@ -24,4 +27,21 @@ export interface IEmployee {
   salaryType: EmployeeSalaryType;
   baseSalary: string;
   percentageRate: string;
+  status?: EmployeeStatus;
+  lastLoginAt?: string | null;
+}
+
+export interface IUpdateEmployee {
+  fullName?: string;
+  email?: string | null;
+  phone_number?: string;
+  role?: EmployeeRole;
+  position?: string;
+  specialization?: string | null;
+  bio?: string | null;
+  hireDate?: string;
+  salaryType?: EmployeeSalaryType;
+  baseSalary?: string;
+  percentageRate?: string;
+  status?: EmployeeStatus;
 }

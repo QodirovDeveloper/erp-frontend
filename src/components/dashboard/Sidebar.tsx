@@ -9,17 +9,27 @@ import {
   X,
 } from "lucide-react";
 import {
-  BRANCH_OPTIONS,
   NAVIGATION_SECTIONS,
   type BranchOption,
 } from "../../config/navigation";
 import { LogoutModal } from "./LogoutModal";
 import useLogout from "../../hooks/api/useLogout";
+import { useBranches } from "../../hooks/api/useBranches";
+import { useUserStore } from "../../stores/user.store";
 
 interface SidebarProps {
   collapsed: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+}
+
+function getInitials(fullName?: string, role?: string): string {
+  const source = (fullName || role || "U").trim();
+  const parts = source.split(/[\s_]+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
 }
 
 export const Sidebar = ({
@@ -28,9 +38,26 @@ export const Sidebar = ({
   onCloseMobile,
 }: SidebarProps) => {
   const [logout] = useLogout();
-  const [selectedBranch, setSelectedBranch] = useState<BranchOption>(
-    BRANCH_OPTIONS[0],
-  );
+  const { user } = useUserStore();
+  const { data: branches = [] } = useBranches({ isActive: "true" });
+
+  const branchOptions: BranchOption[] = [
+    {
+      id: "all",
+      name: "Barcha filiallar",
+      address: `${branches.length} ta faol filial`,
+    },
+    ...branches.map((b) => ({
+      id: String(b.id),
+      name: b.name,
+      address: b.address,
+    })),
+  ];
+
+  const [selectedBranchId, setSelectedBranchId] = useState<string>("all");
+  const selectedBranch =
+    branchOptions.find((b) => b.id === selectedBranchId) ?? branchOptions[0];
+
   const [branchMenuOpen, setBranchMenuOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
@@ -137,14 +164,14 @@ export const Sidebar = ({
               <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Filialni tanlang
               </p>
-              {BRANCH_OPTIONS.map((branch) => {
+              {branchOptions.map((branch) => {
                 const isSelected = branch.id === selectedBranch.id;
                 return (
                   <button
                     key={branch.id}
                     type="button"
                     onClick={() => {
-                      setSelectedBranch(branch);
+                      setSelectedBranchId(branch.id);
                       setBranchMenuOpen(false);
                     }}
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
@@ -257,14 +284,14 @@ export const Sidebar = ({
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 text-xs font-bold text-white ring-2 ring-white/10">
-                SA
+                {getInitials(user?.fullName, user?.role)}
               </div>
               <div className={`min-w-0 ${collapsed ? "lg:hidden" : "block"}`}>
                 <p className="truncate text-xs font-semibold text-white">
-                  Super Admin
+                  {user?.fullName ?? "Foydalanuvchi"}
                 </p>
                 <p className="truncate font-mono text-[11px] text-slate-400">
-                  @emp_admin
+                  @{user?.username ?? "user"}
                 </p>
               </div>
             </div>

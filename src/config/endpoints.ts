@@ -6,4 +6,12 @@ export const Endpoints = {
     me: "/employees/me",
     logout: "/auth/employees/logout",
   },
+  employees: {
+    list: "/employees",
+    byId: (id: number | string) => `/employees/${id}`,
+  },
+  branches: {
+    list: "/branches",
+    byId: (id: number | string) => `/branches/${id}`,
+  },
 };
