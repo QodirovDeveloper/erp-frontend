@@ -210,7 +210,9 @@ export const Select = ({
           />
         )}
         {selected?.dotClass && (
-          <span className={`h-2 w-2 shrink-0 rounded-full ${selected.dotClass}`} />
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${selected.dotClass}`}
+          />
         )}
         <span
           className={`flex-1 truncate ${

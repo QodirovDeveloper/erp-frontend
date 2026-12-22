@@ -9,6 +9,8 @@ export const Endpoints = {
   employees: {
     list: "/employees",
     byId: (id: number | string) => `/employees/${id}`,
+    getAll: "/employees",
+    delete: (id: number) => `/employees/${id}`,
   },
   branches: {
     list: "/branches",
